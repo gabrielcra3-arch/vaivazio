@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* VaiVazio — paleta derivada da referência (Material 3, tom floresta) */
+  --surface: #effdf3;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #e9f7ee;
+  --surface-container: #e3f1e8;
+  --surface-container-high: #deebe2;
+  --surface-container-highest: #d8e6dd;
+  --surface-variant: #d8e6dd;
+  --on-surface: #121e19;
+  --on-surface-variant: #414845;
+  --outline: #717974;
+  --outline-variant: #c0c8c3;
+
+  --brand: #184336;
+  --on-brand: #ffffff;
+  --brand-container: #315b4c;
+  --on-brand-container: #a4d1be;
+  --brand-fixed: #bfecd8;
+  --on-brand-fixed: #002117;
+
+  --muted-ink: #576155;
+  --muted-container: #dbe6d7;
+  --on-muted-container: #5d675b;
+  --on-muted-fixed-variant: #3f493e;
+
+  --forest: #084529;
+  --forest-container: #265d3f;
+  --forest-fixed: #b5f0c8;
+  --forest-fixed-dim: #9ad3ad;
+  --on-forest-fixed: #002110;
+
+  --danger: #ba1a1a;
+  --danger-container: #ffdad6;
+  --on-danger-container: #93000a;
+
+  --occ-low: #538a68;
+  --occ-low-ink: #3e6b4f;
+  --occ-mid: #d9a34a;
+  --occ-mid-ink: #8f6420;
+  --occ-high: #c96b59;
+  --occ-high-ink: #a54f3f;
+  --occ-crowded: #963f37;
+  --map-ground: #e8ede5;
+
+  /* tokens shadcn mapeados para a mesma paleta */
+  --background: var(--surface);
+  --foreground: var(--on-surface);
+  --card: var(--surface-container-lowest);
+  --card-foreground: var(--on-surface);
+  --popover: var(--surface-container-lowest);
+  --popover-foreground: var(--on-surface);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--muted-ink);
+  --secondary-foreground: #ffffff;
+  --muted: var(--surface-container);
+  --muted-foreground: var(--on-surface-variant);
+  --accent: var(--muted-container);
+  --accent-foreground: var(--on-surface);
+  --destructive: var(--danger);
+  --border: var(--outline-variant);
+  --input: var(--outline-variant);
+  --ring: var(--brand-container);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-heading: var(--font-manrope), 'Manrope', system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface: var(--surface);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-on-primary: var(--on-brand);
+  --color-primary-container: var(--brand-container);
+  --color-on-primary-container: var(--on-brand-container);
+  --color-primary-fixed: var(--brand-fixed);
+  --color-on-primary-fixed: var(--on-brand-fixed);
+  --color-secondary-container: var(--muted-container);
+  --color-on-secondary-container: var(--on-muted-container);
+  --color-on-secondary-fixed-variant: var(--on-muted-fixed-variant);
+  --color-tertiary: var(--forest);
+  --color-tertiary-container: var(--forest-container);
+  --color-tertiary-fixed: var(--forest-fixed);
+  --color-tertiary-fixed-dim: var(--forest-fixed-dim);
+  --color-on-tertiary-fixed: var(--on-forest-fixed);
+  --color-error: var(--danger);
+  --color-error-container: var(--danger-container);
+  --color-on-error-container: var(--on-danger-container);
+  --color-occ-low: var(--occ-low);
+  --color-occ-low-ink: var(--occ-low-ink);
+  --color-occ-mid: var(--occ-mid);
+  --color-occ-mid-ink: var(--occ-mid-ink);
+  --color-occ-high: var(--occ-high);
+  --color-occ-high-ink: var(--occ-high-ink);
+  --color-occ-crowded: var(--occ-crowded);
+  --color-map-ground: var(--map-ground);
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-display: 32px;
+  --text-display--line-height: 38px;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    background-color: var(--surface);
+  }
+  body {
+    @apply text-on-surface font-sans;
+    overscroll-behavior: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+}
+
+@utility font-heading {
+  font-family: var(--font-heading);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
