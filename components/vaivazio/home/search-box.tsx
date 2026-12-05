@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { LINES, STOPS } from '@/lib/data'
+import useSWR from 'swr'
+import { getLines, getStops, type BusLine, type Stop } from '@/lib/data'
 import { Icon } from '../icon'
 
 type SpeechRecognitionLike = {
@@ -22,26 +23,28 @@ const QUICK = [
 export function SearchBox() {
   const [query, setQuery] = useState('')
   const [listening, setListening] = useState(false)
+  const { data: lines = [] } = useSWR<BusLine[]>('vv:lines', getLines)
+  const { data: stops = [] } = useSWR<Stop[]>('vv:stops', getStops)
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
-    const lines = LINES.filter((l) => `${l.code} ${l.name} ${l.direction}`.toLowerCase().includes(q)).map((l) => ({
+    const lineResults = lines.filter((l) => `${l.code} ${l.name} ${l.direction}`.toLowerCase().includes(q)).map((l) => ({
       key: `l-${l.id}`,
       href: `/linhas/${l.id}`,
       icon: 'directions_bus',
       title: `${l.code} — ${l.name}`,
       sub: `Chega em ${l.eta} min • ${l.occupancy}% de lotação`,
     }))
-    const stops = STOPS.filter((s) => `${s.name} ${s.address}`.toLowerCase().includes(q)).map((s) => ({
+    const stopResults = stops.filter((s) => `${s.name} ${s.address}`.toLowerCase().includes(q)).map((s) => ({
       key: `s-${s.id}`,
       href: `/paradas/${s.id}`,
       icon: 'signpost',
       title: s.name,
       sub: `${s.address} • ${s.walk}`,
     }))
-    return [...stops, ...lines].slice(0, 6)
-  }, [query])
+    return [...stopResults, ...lineResults].slice(0, 6)
+  }, [lines, stops, query])
 
   const startVoice = () => {
     const w = window as unknown as {

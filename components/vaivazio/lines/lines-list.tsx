@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { LINES, STOPS, tierFor } from '@/lib/data'
+import useSWR from 'swr'
+import { getLines, getStops, tierFor, type BusLine, type Stop } from '@/lib/data'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
 import { FavoriteButton, OccupancyBadge } from '../occupancy'
@@ -16,14 +17,17 @@ const SORTS = [
 export function LinesList() {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<(typeof SORTS)[number]['id']>('calm')
+  const { data } = useSWR<BusLine[]>('vv:lines', getLines)
+  const { data: stops = [] } = useSWR<Stop[]>('vv:stops', getStops)
+  const allLines = data ?? []
 
   const lines = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const filtered = LINES.filter((l) => !q || `${l.code} ${l.name} ${l.direction}`.toLowerCase().includes(q))
+    const filtered = allLines.filter((l) => !q || `${l.code} ${l.name} ${l.direction}`.toLowerCase().includes(q))
     return [...filtered].sort((a, b) =>
       sort === 'calm' ? a.occupancy - b.occupancy : sort === 'eta' ? a.eta - b.eta : a.code.localeCompare(b.code),
     )
-  }, [query, sort])
+  }, [allLines, query, sort])
 
   return (
     <div className="flex flex-col gap-5">
@@ -105,7 +109,7 @@ export function LinesList() {
           Paradas próximas
         </h2>
         <ul className="flex flex-col gap-2">
-          {STOPS.map((stop) => (
+          {stops.map((stop) => (
             <li key={stop.id}>
               <Link
                 href={`/paradas/${stop.id}`}

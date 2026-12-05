@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { AppHeader } from '@/components/vaivazio/app-header'
 import { BusDetail } from '@/components/vaivazio/lines/bus-detail'
-import { getLine, LINES } from '@/lib/data'
+import { getLine, getLines } from '@/lib/data'
 
-export function generateStaticParams() {
-  return LINES.map((l) => ({ id: l.id }))
+export async function generateStaticParams() {
+  const lines = await getLines()
+  return lines.map((l) => ({ id: l.id }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

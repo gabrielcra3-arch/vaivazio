@@ -2,33 +2,64 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import useSWR from 'swr'
+import { supabase } from './supabase'
 
 type Favorites = { lines: string[]; stops: string[] }
 
-const INITIAL_FAVORITES: Favorites = { lines: ['010', '875M'], stops: ['masp-trianon', 'augusta'] }
+const favoritesFetcher = async (): Promise<Favorites> => {
+  const { data, error } = await supabase.from('favorites').select('kind, ref_id')
+  if (error) throw new Error(error.message)
+  const favorites: Favorites = { lines: [], stops: [] }
+  for (const row of data ?? []) {
+    if (row.kind === 'line') favorites.lines.push(row.ref_id)
+    else if (row.kind === 'stop') favorites.stops.push(row.ref_id)
+  }
+  return favorites
+}
 
 export function useFavorites() {
-  const { data, mutate } = useSWR<Favorites>('vv:favorites', null, {
-    fallbackData: INITIAL_FAVORITES,
+  const { data, mutate } = useSWR<Favorites>('vv:favorites', favoritesFetcher, {
+    fallbackData: { lines: [], stops: [] },
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
   })
-  const favorites = data ?? INITIAL_FAVORITES
+  const favorites = data ?? { lines: [], stops: [] }
 
   const toggle = useCallback(
     (kind: 'lines' | 'stops', id: string) => {
+      const dbKind = kind === 'lines' ? 'line' : 'stop'
       mutate(
-        (current = INITIAL_FAVORITES) => {
+        async (current = favorites) => {
           const list = current[kind]
-          return {
+          const removing = list.includes(id)
+          const next = {
             ...current,
-            [kind]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
+            [kind]: removing ? list.filter((x) => x !== id) : [...list, id],
           }
+          if (removing) {
+            const { error } = await supabase.from('favorites').delete().eq('kind', dbKind).eq('ref_id', id)
+            if (error) throw new Error(error.message)
+          } else {
+            const { error } = await supabase.from('favorites').insert({ kind: dbKind, ref_id: id })
+            if (error) throw new Error(error.message)
+          }
+          return next
         },
-        { revalidate: false },
+        {
+          revalidate: false,
+          rollbackOnError: true,
+          optimisticData: (current = favorites) => {
+            const list = current[kind]
+            const removing = list.includes(id)
+            return {
+              ...current,
+              [kind]: removing ? list.filter((x) => x !== id) : [...list, id],
+            }
+          },
+        },
       )
     },
-    [mutate],
+    [mutate, favorites],
   )
 
   return {
@@ -40,8 +71,14 @@ export function useFavorites() {
   }
 }
 
+const alertsFetcher = async (): Promise<string[]> => {
+  const { data, error } = await supabase.from('alerts').select('key')
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((row) => row.key)
+}
+
 export function useAlerts() {
-  const { data = [], mutate } = useSWR<string[]>('vv:alerts', null, {
+  const { data = [], mutate } = useSWR<string[]>('vv:alerts', alertsFetcher, {
     fallbackData: [],
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -50,7 +87,23 @@ export function useAlerts() {
   const toggle = useCallback(
     async (key: string, message: { title: string; body: string; url: string }) => {
       const active = data.includes(key)
-      mutate(active ? data.filter((k) => k !== key) : [...data, key], { revalidate: false })
+      mutate(
+        async (current = []) => {
+          if (active) {
+            const { error } = await supabase.from('alerts').delete().eq('key', key)
+            if (error) throw new Error(error.message)
+            return current.filter((k) => k !== key)
+          }
+          const { error } = await supabase.from('alerts').insert({ key })
+          if (error) throw new Error(error.message)
+          return [...current, key]
+        },
+        {
+          revalidate: false,
+          rollbackOnError: true,
+          optimisticData: (current = []) => (active ? current.filter((k) => k !== key) : [...current, key]),
+        },
+      )
       if (active || typeof window === 'undefined' || !('Notification' in window)) return
       try {
         const permission =
