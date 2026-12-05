@@ -11,13 +11,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  const line = getLine(id)
+  const line = await getLine(id)
   return { title: line ? `Linha ${line.code} — VaiVazio` : 'Linha — VaiVazio' }
 }
 
 export default async function LinePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const line = getLine(id)
+  const line = await getLine(id)
   if (!line) notFound()
 
   return (

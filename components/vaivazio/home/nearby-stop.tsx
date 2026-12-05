@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
-import { getLine, getStop, tierFor } from '@/lib/data'
+import useSWR from 'swr'
+import { getLines, getStops, tierFor, type BusLine, type Stop } from '@/lib/data'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
 import { MiniBar } from '../occupancy'
@@ -12,8 +15,14 @@ const BADGE: Record<string, { cls: string; dot: string; text: string }> = {
 }
 
 export function NearbyStop() {
-  const stop = getStop('masp-trianon')!
-  const lines = ['010', '175P', '856R'].map((id) => getLine(id)!)
+  const { data: stops = [] } = useSWR<Stop[]>('vv:stops', getStops)
+  const { data: allLines = [] } = useSWR<BusLine[]>('vv:lines', getLines)
+  const stop = stops.find((s) => s.id === 'masp-trianon')
+  const lines = ['010', '175P', '856R']
+    .map((id) => allLines.find((l) => l.id === id))
+    .filter((l) => l !== undefined)
+
+  if (!stop) return null
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="perto-de-voce">

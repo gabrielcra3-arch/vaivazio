@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { getLine, TIER_META, tierFor, type Stop } from '@/lib/data'
+import useSWR from 'swr'
+import { getLines, TIER_META, tierFor, type BusLine, type Stop } from '@/lib/data'
 import { useAlerts } from '@/lib/use-app-state'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
@@ -17,6 +18,7 @@ const REPORT_OPTIONS = [
 
 export function StopDetail({ stop }: { stop: Stop }) {
   const { isActive, toggle } = useAlerts()
+  const { data: allLines = [] } = useSWR<BusLine[]>('vv:lines', getLines)
   const [reporting, setReporting] = useState(false)
   const [reported, setReported] = useState<string | null>(null)
   const alertKey = `stop:${stop.id}`
@@ -74,7 +76,7 @@ export function StopDetail({ stop }: { stop: Stop }) {
           {[...stop.arrivals]
             .sort((a, b) => a.eta - b.eta)
             .map((arrival, i) => {
-              const line = getLine(arrival.lineId)
+              const line = allLines.find((l) => l.id === arrival.lineId)
               const tier = tierFor(arrival.occupancy)
               return (
                 <li key={`${arrival.lineId}-${i}`}>

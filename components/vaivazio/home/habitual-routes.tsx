@@ -1,9 +1,14 @@
+'use client'
+
 import Link from 'next/link'
-import { HABITUAL_ROUTES } from '@/lib/data'
+import useSWR from 'swr'
+import { getHabitualRoutes, type HabitualRoute } from '@/lib/data'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
 
 export function HabitualRoutes() {
+  const { data: routes = [] } = useSWR<HabitualRoute[]>('vv:habitual-routes', getHabitualRoutes)
+
   return (
     <section className="flex flex-col gap-3" aria-labelledby="rotas-habituais">
       <div className="flex items-center justify-between">
@@ -18,7 +23,7 @@ export function HabitualRoutes() {
         </Link>
       </div>
       <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
-        {HABITUAL_ROUTES.map((r) => {
+        {routes.map((r) => {
           const calm = r.tier === 'low'
           return (
             <Link
@@ -56,3 +61,4 @@ export function HabitualRoutes() {
     </section>
   )
 }
+

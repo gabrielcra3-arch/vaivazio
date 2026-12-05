@@ -11,13 +11,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  const stop = getStop(id)
+  const stop = await getStop(id)
   return { title: stop ? `${stop.name} — VaiVazio` : 'Parada — VaiVazio' }
 }
 
 export default async function StopPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const stop = getStop(id)
+  const stop = await getStop(id)
   if (!stop) notFound()
 
   return (

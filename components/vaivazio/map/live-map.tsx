@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { LINES, TIER_META, tierFor, type Tier } from '@/lib/data'
+import useSWR from 'swr'
+import { getLines, TIER_META, tierFor, type BusLine, type Tier } from '@/lib/data'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
 import { FavoriteButton, LiveAgo, OccupancyBadge, SegmentBar } from '../occupancy'
@@ -13,24 +14,33 @@ const FILTERS: { id: 'all' | 'calm' | 'fav'; label: string; icon: string }[] = [
   { id: 'fav', label: 'Minhas linhas', icon: 'favorite' },
 ]
 
-const MAP_LINES = LINES.filter((l) => l.map)
-const FAVORITE_LINES = ['010', '875M']
+const FAVORITE_LINES_FALLBACK = ['010', '875M']
 
 export function LiveMap() {
+  const { data: allLines = [] } = useSWR<BusLine[]>('vv:lines', getLines)
   const [filter, setFilter] = useState<'all' | 'calm' | 'fav'>('all')
   const [selectedId, setSelectedId] = useState('175P')
   const [traffic, setTraffic] = useState(false)
   const [showRoutes, setShowRoutes] = useState(true)
   const [zoom, setZoom] = useState(1)
 
+  const MAP_LINES = useMemo(() => allLines.filter((l) => l.map), [allLines])
+  const { data: favorites } = useSWR<{ lines: string[] }>('vv:favorites')
+  const FAVORITE_LINES = favorites?.lines ?? FAVORITE_LINES_FALLBACK
+
   const visible = useMemo(
     () =>
       MAP_LINES.filter((l) =>
         filter === 'calm' ? tierFor(l.occupancy) === 'low' : filter === 'fav' ? FAVORITE_LINES.includes(l.id) : true,
       ),
-    [filter],
+    [MAP_LINES, filter, FAVORITE_LINES],
   )
-  const selected = LINES.find((l) => l.id === selectedId) ?? MAP_LINES[0]
+  const selected = MAP_LINES.find((l) => l.id === selectedId) ?? MAP_LINES[0]
+
+  if (!selected) {
+    return <div className="h-dvh w-full bg-map-ground" role="status" aria-label="Carregando mapa ao vivo" />
+  }
+
   const selectedTier = tierFor(selected.occupancy)
 
   return (

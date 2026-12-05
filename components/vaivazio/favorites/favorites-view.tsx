@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { getLine, getStop, tierFor } from '@/lib/data'
+import useSWR from 'swr'
+import { getLines, getStops, tierFor, type BusLine, type Stop } from '@/lib/data'
 import { useFavorites } from '@/lib/use-app-state'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
@@ -9,8 +10,15 @@ import { FavoriteButton, OccupancyBadge } from '../occupancy'
 
 export function FavoritesView() {
   const { favorites } = useFavorites()
-  const lines = favorites.lines.map((id) => getLine(id)).filter((l) => l !== undefined)
-  const stops = favorites.stops.map((id) => getStop(id)).filter((s) => s !== undefined)
+  const { data: allLines = [] } = useSWR<BusLine[]>('vv:lines', getLines)
+  const { data: allStops = [] } = useSWR<Stop[]>('vv:stops', getStops)
+
+  const lines = favorites.lines
+    .map((id) => allLines.find((l) => l.id === id))
+    .filter((l) => l !== undefined)
+  const stops = favorites.stops
+    .map((id) => allStops.find((s) => s.id === id))
+    .filter((s) => s !== undefined)
   const empty = lines.length === 0 && stops.length === 0
 
   if (empty) {
@@ -49,9 +57,11 @@ export function FavoritesView() {
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="truncate text-label-lg font-semibold text-on-surface">{stop.name}</span>
                       <span className="truncate text-body-sm text-secondary">
-                        Próximo: {getLine(next.lineId)?.code} em {next.eta} min
+                        {next
+                          ? `Próximo: ${next.lineId} em ${next.eta} min`
+                          : 'Sem previsões de chegada no momento'}
                       </span>
-                      <OccupancyBadge occupancy={next.occupancy} size="sm" className="self-start" />
+                      {next && <OccupancyBadge occupancy={next.occupancy} size="sm" className="self-start" />}
                     </span>
                   </Link>
                   <FavoriteButton

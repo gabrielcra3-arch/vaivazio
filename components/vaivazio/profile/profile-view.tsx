@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import useSWR from 'swr'
+import { supabase } from '@/lib/supabase'
 import { useAlerts, useFavorites } from '@/lib/use-app-state'
 import { cn } from '@/lib/utils'
 import { Icon } from '../icon'
@@ -20,7 +21,22 @@ export function ProfileView() {
     fallbackData: null,
     revalidateOnFocus: false,
   })
-  const [prefs, setPrefs] = useState<Record<string, boolean>>(Object.fromEntries(PREFS.map((p) => [p.id, p.on])))
+  const [prefs, setPrefs] = useState<Record<string, boolean>>()
+  useEffect(() => {
+    supabase
+      .from('preferences')
+      .select('pref_id, enabled')
+      .then(({ data, error }) => {
+        if (!error && data) setPrefs(Object.fromEntries(data.map((p) => [p.pref_id, p.enabled])))
+      })
+  }, [])
+
+  const setPref = (id: string, enabled: boolean) => {
+    setPrefs((cur) => ({ ...cur, [id]: enabled }))
+    supabase.from('preferences').upsert({ pref_id: id, enabled }, { onConflict: 'pref_id' }).then(({ error }) => {
+      if (error) setPrefs((cur) => ({ ...cur, [id]: !enabled }))
+    })
+  }
 
   const install = async () => {
     if (!installPrompt) return
@@ -87,20 +103,20 @@ export function ProfileView() {
               type="checkbox"
               role="switch"
               className="peer sr-only"
-              checked={prefs[p.id]}
-              onChange={(e) => setPrefs((cur) => ({ ...cur, [p.id]: e.target.checked }))}
+              checked={prefs?.[p.id] ?? p.on}
+              onChange={(e) => setPref(p.id, e.target.checked)}
             />
             <span
               aria-hidden="true"
               className={cn(
                 'relative h-7 w-12 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container',
-                prefs[p.id] ? 'bg-primary' : 'bg-surface-container-highest',
+                prefs?.[p.id] ? 'bg-primary' : 'bg-surface-container-highest',
               )}
             >
               <span
                 className={cn(
                   'absolute top-1 size-5 rounded-full bg-surface-container-lowest shadow transition-transform',
-                  prefs[p.id] ? 'translate-x-6' : 'translate-x-1',
+                  prefs?.[p.id] ? 'translate-x-6' : 'translate-x-1',
                 )}
               />
             </span>
